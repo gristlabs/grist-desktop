@@ -86,6 +86,9 @@ jobs:
         # macos-15-intel, the slowest runner, has run past 30 minutes here.
         timeout-minutes: 45
         run: yarn run test:electron:deployment
+        env:
+          # A fork's first edit has taken over 30s there.
+          GRIST_TEST_SERVER_TIMEOUT: ${{ matrix.os == 'macos-15-intel' && '60000' || '30000' }}
 
       - name: Save the logs from the browser tests
         if: failure()
