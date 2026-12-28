@@ -41,7 +41,8 @@
     "electron:linux:appimage": "electron-builder build --linux appimage",
     "electron:ci": "./scripts/ci.sh",
     "electron": "electron-builder build --publish never",
-    "test": "./scripts/smoke-test.sh && yarn run test:electron",
+    "test": "./scripts/smoke-test.sh && yarn run test:updates && yarn run test:electron",
+    "test:updates": "node --test test/electron/AppMenu.test.js test/electron/UpdateManager.test.js",
     "test:electron": "node ./scripts/test-electron.js",
     "test:electron:upstream": "node ./scripts/test-electron.js --upstream",
     "test:electron:deployment": "node ./scripts/test-electron.js --deployment"
