@@ -15,7 +15,9 @@ import { makeExceptionalDocSession, OptDocSession } from "app/server/lib/DocSess
 import RecentItems from "app/common/RecentItems";
 import { UpdateManager } from "app/electron/UpdateManager";
 import { WindowManager } from "app/electron/WindowManager";
+import { autoUpdater } from "electron-updater";
 import { decodeUrl } from "app/common/gristUrls";
+import { IS_TEST_MODE } from "app/electron/testMode";
 import { InactivityTimer } from "app/common/InactivityTimer";
 import { updateDb } from "app/server/lib/dbUtils";
 import { UploadInfo } from "app/server/lib/uploads";
@@ -126,10 +128,20 @@ export class GristApp {
       maxCount: 10,
       intialItems: (await serverMethods.getUserConfig()).recentItems
     });
-    this.appMenu = new AppMenu(recentItems);
+    // Read the flag after loadConfig() has applied the packaged defaults.
+    const useUpdate = process.env.GRIST_DESKTOP_USE_UPDATE === "true" && !IS_TEST_MODE &&
+      electron.app.isPackaged && fse.existsSync(path.join(process.resourcesPath, "app-update.yml"));
+    this.appMenu = new AppMenu(recentItems, useUpdate);
     electron.Menu.setApplicationMenu(this.appMenu.getMenu());
-    const updateManager = new UpdateManager(this.appMenu);
-    console.log(updateManager ? "updateManager loadable, but not used yet" : "");
+    if (useUpdate) {
+      autoUpdater.logger = log;
+      // The Windows ZIP has the same feed as the installer, but no uninstaller.
+      // Never opt a portable copy into background installation of the NSIS build.
+      const installed = process.platform === "win32" && fse.existsSync(
+        path.join(path.dirname(process.execPath), `Uninstall ${electron.app.getName()}.exe`));
+      const settingsPath = installed ? path.join(electron.app.getPath("userData"), "update-settings.json") : undefined;
+      new UpdateManager(this.appMenu, autoUpdater, electron, settingsPath);
+    }
 
     this.appMenu.on("menu-file-new", async (win: electron.BrowserWindow) => {
       const doc = await this.createDocument(win);
