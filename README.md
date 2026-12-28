@@ -105,6 +105,27 @@ Grist Desktop 0.2.10 has been confirmed to work with this permission granted. If
 you are unwilling to grant it, please stay tuned as we work on a new solution
 that does not involve symlinks.
 
+## Windows updates
+
+In the installed Windows app, choose **Help → Check for Updates** to compare
+the installed Desktop version with the latest stable release. Choose
+**Download Update** to start the download. You can check progress in Help
+and choose **Relaunch to Update** when you finish working.
+
+**Help → Update Settings** defaults to **Manual Only**. Choose **Daily**,
+**Weekly**, or **Every 30 Days** to check in the background while the app is
+running. If a check is due when you open the app, it runs then. You can
+enable **Download Automatically**, then choose **Notify When Ready** and
+**Install on Exit** independently. Enabling installation on exit applies to
+future downloads. Switching to **Manual Only** also cancels a pending
+installation on exit. Windows may ask for administrator approval. The ZIP
+build does not enable scheduled updates.
+
+Checks contact the release provider (GitHub for official builds). The updater
+uses a persistent random installation ID for staged rollouts. Preferences
+and the last check time are stored in `update-settings.json` in the Desktop
+user data folder. No separate scheduled task is required.
+
 ## Configure
 
 There's no configuration needed if you are just running Grist Desktop as a
@@ -140,8 +161,9 @@ which is still supported but deprecated. When both are set, `GRIST_DESKTOP_AUTH`
 has higher precedence. If you are still using `GRIST_ELECTRON_AUTH`, please consider
 switching to `GRIST_DESKTOP_AUTH`. Default: `strict`
 
-**`GRIST_DESKTOP_USE_UPDATE`**: Whether to show auto-update functionality or not. Must
-be one of `true` or `false`. Default: `true`
+**`GRIST_DESKTOP_USE_UPDATE`** controls the update menu in packaged builds with
+an update feed. The default is `true`. Set it to `false` to disable both manual
+and scheduled checks, regardless of saved preferences.
 
 **`GRIST_SANDBOX_FLAVOR`**: The sandbox mechanism to use. It is recommended to stick
 to the default. Must be one of `pyodide`, `gvisor`, `macSandboxExec` and
